@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4 Pics 1 Word - History Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen">
+    <div id="root"></div>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const vocabularyData = {
+            "Middle Ages": [
+                {
+                    word: "FEUDALISM",
+                    clue: "A political and social system where lords granted land in exchange for loyalty and service",
+                    clueLetters: [0, 9], // F and M shown as hints (indices in the word)
+                    pictures: [
+                        { emoji: "👑➡️🏰", bg: "from-amber-600 to-orange-700", text: "King grants land" },
+                        { emoji: "🧎⚔️", bg: "from-red-600 to-rose-700", text: "Vassal swears oath" },
+                        { emoji: "🛡️🏞️", bg: "from-green-600 to-emerald-700", text: "Protection for land" },
+                        { emoji: "⛓️📜", bg: "from-blue-600 to-indigo-700", text: "Feudal contract" }
+                    ]
+                },
+                {
+                    word: "VASSAL",
+                    clue: "A person who served a lord militarily in exchange for land",
+                    clueLetters: [0], // V shown as hint
+                    pictures: [
+                        { emoji: "🧎👑", bg: "from-purple-600 to-violet-700", text: "Kneeling before lord" },
+                        { emoji: "⚔️🛡️", bg: "from-red-600 to-pink-700", text: "Military service" },
+                        { emoji: "🏞️🌾", bg: "from-green-600 to-lime-700", text: "Receives fief" },
+                        { emoji: "🤝📜", bg: "from-amber-600 to-yellow-700", text: "Loyalty oath" }
+                    ]
+                },
+                {
+                    word: "FIEF",
+                    clue: "A piece of land granted to a vassal by a lord",
+                    clueLetters: [], // No hints
+                    pictures: [
+                        { emoji: "🏞️🌾", bg: "from-green-600 to-emerald-700", text: "Land grant" },
+                        { emoji: "👨‍🌾🏡", bg: "from-amber-600 to-orange-700", text: "Manor estate" },
+                        { emoji: "💰⚔️", bg: "from-yellow-600 to-amber-700", text: "Payment for service" },
+                        { emoji: "👑➡️🧎", bg: "from-blue-600 to-cyan-700", text: "Lord to vassal" }
+                    ]
+                },
+                {
+                    word: "SERF",
+                    clue: "A peasant who was legally bound to work the land for a lord",
+                    clueLetters: [0], // S shown
+                    pictures: [
+                        { emoji: "⛓️🏞️", bg: "from-gray-600 to-slate-700", text: "Bound to land" },
+                        { emoji: "🌾👨‍🌾", bg: "from-green-600 to-lime-700", text: "Works fields" },
+                        { emoji: "🚫🚶", bg: "from-red-600 to-rose-700", text: "Cannot leave" },
+                        { emoji: "🏰👨‍🌾", bg: "from-amber-600 to-orange-700", text: "Manor peasant" }
+                    ]
+                },
+                {
+                    word: "CHIVALRY",
+                    clue: "The code of honor and ethics that knights were supposed to follow",
+                    clueLetters: [0, 7], // C and Y shown
+                    pictures: [
+                        { emoji: "⚔️🛡️", bg: "from-red-600 to-rose-700", text: "Knight's code" },
+                        { emoji: "⛪🙏", bg: "from-blue-600 to-indigo-700", text: "Defend church" },
+                        { emoji: "👶🛡️", bg: "from-green-600 to-emerald-700", text: "Protect weak" },
+                        { emoji: "🎖️✨", bg: "from-yellow-600 to-amber-700", text: "Honor and glory" }
+                    ]
+                },
+                {
+                    word: "MANOR",
+                    clue: "An agricultural estate run by a lord and worked by peasants",
+                    clueLetters: [0], // M shown
+                    pictures: [
+                        { emoji: "🏰🌾", bg: "from-amber-600 to-orange-700", text: "Lord's estate" },
+                        { emoji: "👨‍🌾👨‍🌾👨‍🌾", bg: "from-green-600 to-lime-700", text: "Many peasants" },
+                        { emoji: "🌾🐄🐑", bg: "from-emerald-600 to-green-700", text: "Farm animals" },
+                        { emoji: "🏘️⚒️", bg: "from-gray-600 to-slate-700", text: "Self-sufficient" }
+                    ]
+                },
+                {
+                    word: "KNIGHTS",
+                    clue: "Heavily armored cavalry warriors who formed the military elite",
+                    clueLetters: [0], // K shown
+                    pictures: [
+                        { emoji: "🐴⚔️", bg: "from-red-600 to-rose-700", text: "Armored cavalry" },
+                        { emoji: "🛡️💪", bg: "from-blue-600 to-indigo-700", text: "Heavy armor" },
+                        { emoji: "👑🎖️", bg: "from-yellow-600 to-amber-700", text: "Noble warriors" },
+                        { emoji: "⚔️🏰", bg: "from-purple-600 to-violet-700", text: "Elite fighters" }
+                    ]
+                },
+                {
+                    word: "VIKINGS",
+                    clue: "Scandinavian warriors who raided Europe on dragon ships",
+                    clueLetters: [0, 6], // V and S shown
+                    pictures: [
+                        { emoji: "⛵🐉", bg: "from-blue-600 to-cyan-700", text: "Dragon ships" },
+                        { emoji: "🇳🇴❄️", bg: "from-cyan-600 to-blue-700", text: "Scandinavia" },
+                        { emoji: "⚔️🏴‍☠️", bg: "from-red-600 to-rose-700", text: "Raiders" },
+                        { emoji: "🏰💰", bg: "from-amber-600 to-orange-700", text: "Plunder villages" }
+                    ]
+                },
+                {
+                    word: "HOMAGE",
+                    clue: "The ceremony where a vassal pledged loyalty to a lord",
+                    clueLetters: [0], // H shown
+                    pictures: [
+                        { emoji: "🧎‍♂️👑", bg: "from-purple-600 to-violet-700", text: "Kneel to lord" },
+                        { emoji: "🤲📿", bg: "from-blue-600 to-indigo-700", text: "Hands together" },
+                        { emoji: "🗣️📜", bg: "from-amber-600 to-orange-700", text: "Oath spoken" },
+                        { emoji: "⚔️🤝", bg: "from-red-600 to-pink-700", text: "Become vassal" }
+                    ]
+                },
+                {
+                    word: "TITHE",
+                    clue: "One-tenth of crops that peasants paid to the church",
+                    clueLetters: [0], // T shown
+                    pictures: [
+                        { emoji: "⛪🌾", bg: "from-blue-600 to-indigo-700", text: "Church tax" },
+                        { emoji: "🔟📊", bg: "from-green-600 to-emerald-700", text: "One-tenth" },
+                        { emoji: "👨‍🌾➡️⛪", bg: "from-amber-600 to-orange-700", text: "Peasant pays" },
+                        { emoji: "🌾🥖🍇", bg: "from-yellow-600 to-amber-700", text: "Food crops" }
+                    ]
+                },
+                {
+                    word: "JOUST",
+                    clue: "A combat sport where two knights fought on horseback with lances",
+                    clueLetters: [], // No hints
+                    pictures: [
+                        { emoji: "🐴⚔️🐴", bg: "from-red-600 to-rose-700", text: "Two horses" },
+                        { emoji: "🎯🛡️", bg: "from-blue-600 to-indigo-700", text: "Lance target" },
+                        { emoji: "👑👥", bg: "from-purple-600 to-violet-700", text: "Spectators watch" },
+                        { emoji: "🏆⚔️", bg: "from-yellow-600 to-amber-700", text: "Combat sport" }
+                    ]
+                },
+                {
+                    word: "TOURNAMENT",
+                    clue: "A medieval competition where knights showed their fighting skills",
+                    clueLetters: [0, 9], // T and T shown
+                    pictures: [
+                        { emoji: "🏆⚔️", bg: "from-yellow-600 to-amber-700", text: "Competition" },
+                        { emoji: "🐴🛡️", bg: "from-red-600 to-rose-700", text: "Knights gather" },
+                        { emoji: "👑🎪", bg: "from-purple-600 to-violet-700", text: "Grand event" },
+                        { emoji: "🎖️💪", bg: "from-blue-600 to-indigo-700", text: "Show skills" }
+                    ]
+                }
+            ]
+        };
+
+        function FourPicsGame() {
+            const [gameMode, setGameMode] = useState("menu");
+            const [currentUnit, setCurrentUnit] = useState(null);
+            const [questions, setQuestions] = useState([]);
+            const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+            const [selectedLetters, setSelectedLetters] = useState([]);
+            const [availableLetters, setAvailableLetters] = useState([]);
+            const [feedback, setFeedback] = useState(null);
+            const [score, setScore] = useState(0);
+            const [questionsAnswered, setQuestionsAnswered] = useState(0);
+            const [totalQuestions, setTotalQuestions] = useState(0);
+
+            const currentQuestion = questions[currentQuestionIndex];
+
+            const shuffleArray = (array) => {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            };
+
+            const startGame = (unit) => {
+                const unitQuestions = vocabularyData[unit];
+                const shuffledQuestions = shuffleArray(unitQuestions);
+                setQuestions(shuffledQuestions);
+                setCurrentQuestionIndex(0);
+                setScore(0);
+                setQuestionsAnswered(0);
+                setTotalQuestions(shuffledQuestions.length);
+                setCurrentUnit(unit);
+                setGameMode("playing");
+            };
+
+            useEffect(() => {
+                if (currentQuestion && gameMode === "playing") {
+                    const word = currentQuestion.word;
+                    const clueLetters = currentQuestion.clueLetters || [];
+                    
+                    // Initialize answer slots with clue letters
+                    const initialSlots = Array(word.length).fill(null);
+                    clueLetters.forEach(index => {
+                        initialSlots[index] = {
+                            letter: word[index],
+                            isClue: true,
+                            id: `clue-${index}`
+                        };
+                    });
+                    setSelectedLetters(initialSlots);
+
+                    // Create available letters (excluding clue letters)
+                    const wordLetters = word.split('').map((letter, index) => ({
+                        letter,
+                        id: `correct-${index}`,
+                        correctIndex: index,
+                        isClue: clueLetters.includes(index)
+                    })).filter(letterObj => !letterObj.isClue);
+
+                    const extraLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                        .split('')
+                        .filter(letter => !word.includes(letter))
+                        .sort(() => Math.random() - 0.5)
+                        .slice(0, Math.max(0, 12 - wordLetters.length - clueLetters.length))
+                        .map((letter, index) => ({
+                            letter,
+                            id: `extra-${index}`,
+                            correctIndex: -1,
+                            isClue: false
+                        }));
+
+                    const allLetters = shuffleArray([...wordLetters, ...extraLetters]);
+                    setAvailableLetters(allLetters);
+                    setFeedback(null);
+                }
+            }, [currentQuestion, gameMode]);
+
+            const selectLetter = (letterObj) => {
+                // Find the correct position for this letter
+                const correctIndex = letterObj.correctIndex;
+                
+                if (correctIndex === -1) {
+                    // Wrong letter - show error feedback
+                    setFeedback({ 
+                        type: "wrong", 
+                        message: "❌ That letter doesn't belong in this word!" 
+                    });
+                    setTimeout(() => setFeedback(null), 1000);
+                    return;
+                }
+
+                // Check if the position is already filled
+                if (selectedLetters[correctIndex] !== null) {
+                    return;
+                }
+
+                // Place letter in correct position
+                const newSelectedLetters = [...selectedLetters];
+                newSelectedLetters[correctIndex] = letterObj;
+                setSelectedLetters(newSelectedLetters);
+
+                // Remove from available letters
+                setAvailableLetters(availableLetters.filter(l => l.id !== letterObj.id));
+
+                // Check if word is complete
+                const isComplete = newSelectedLetters.every(slot => slot !== null);
+                if (isComplete) {
+                    checkAnswer(newSelectedLetters);
+                }
+            };
+
+            const deselectLetter = (index) => {
+                const letterObj = selectedLetters[index];
+                if (!letterObj || letterObj.isClue) return;
+
+                const newSelectedLetters = [...selectedLetters];
+                newSelectedLetters[index] = null;
+                setSelectedLetters(newSelectedLetters);
+
+                setAvailableLetters([...availableLetters, letterObj]);
+            };
+
+            const clearAll = () => {
+                const nonClueLetters = selectedLetters.filter(l => l && !l.isClue);
+                setAvailableLetters([...availableLetters, ...nonClueLetters]);
+                
+                const clearedSlots = selectedLetters.map(slot => 
+                    slot && slot.isClue ? slot : null
+                );
+                setSelectedLetters(clearedSlots);
+            };
+
+            const checkAnswer = (lettersToCheck = selectedLetters) => {
+                const answer = lettersToCheck.map(l => l?.letter || '').join('');
+                const correct = answer === currentQuestion.word;
+
+                if (correct) {
+                    setFeedback({ type: "correct", message: "🎉 Correct!" });
+                    const points = 100;
+                    setScore(score + points);
+                    setQuestionsAnswered(questionsAnswered + 1);
+
+                    setTimeout(() => {
+                        if (currentQuestionIndex + 1 < questions.length) {
+                            setCurrentQuestionIndex(currentQuestionIndex + 1);
+                        } else {
+                            setGameMode("complete");
+                        }
+                    }, 1500);
+                } else {
+                    setFeedback({ type: "incorrect", message: "❌ Not quite! Try again." });
+                    setQuestionsAnswered(questionsAnswered + 1);
+                    
+                    setTimeout(() => {
+                        setFeedback(null);
+                    }, 1500);
+                }
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                checkAnswer();
+            };
+
+            if (gameMode === "menu") {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 max-w-2xl w-full border border-white/20 shadow-2xl">
+                            <h1 className="text-5xl font-bold text-white text-center mb-3">
+                                📚 4 Pics 1 Word
+                            </h1>
+                            <p className="text-xl text-purple-200 text-center mb-8">History Edition</p>
+                            
+                            <div className="space-y-4">
+                                {Object.keys(vocabularyData).map((unit) => (
+                                    <button
+                                        key={unit}
+                                        onClick={() => startGame(unit)}
+                                        className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-6 px-8 rounded-xl text-2xl transition transform hover:scale-105 shadow-lg"
+                                    >
+                                        {unit}
+                                        <div className="text-sm opacity-80 mt-1">
+                                            {vocabularyData[unit].length} words
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                            
+                            <div className="mt-8 p-4 bg-white/5 rounded-xl border border-white/10">
+                                <h3 className="text-white font-bold mb-2">✨ New Features:</h3>
+                                <ul className="text-purple-200 text-sm space-y-1">
+                                    <li>💡 Some letters are shown as clues</li>
+                                    <li>🎯 Click a letter and it goes to the right spot</li>
+                                    <li>⚡ Auto-check when word is complete</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameMode === "playing" && currentQuestion) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-6 max-w-4xl w-full border border-white/20 shadow-2xl">
+                            {/* Header */}
+                            <div className="flex justify-between items-center mb-6">
+                                <button
+                                    onClick={() => setGameMode("menu")}
+                                    className="bg-white/10 hover:bg-white/20 text-white font-bold py-2 px-4 rounded-lg transition"
+                                >
+                                    ← Back
+                                </button>
+                                <div className="text-white text-center">
+                                    <div className="text-sm opacity-75">Question {currentQuestionIndex + 1}/{questions.length}</div>
+                                    <div className="text-2xl font-bold">⭐ {score} points</div>
+                                </div>
+                                <div className="w-20"></div>
+                            </div>
+
+                            {/* Pictures Grid */}
+                            <div className="grid grid-cols-2 gap-3 mb-6">
+                                {currentQuestion.pictures.map((pic, index) => (
+                                    <div
+                                        key={index}
+                                        className={`bg-gradient-to-br ${pic.bg} rounded-2xl p-6 flex flex-col items-center justify-center min-h-[140px] shadow-lg`}
+                                    >
+                                        <div className="text-6xl mb-2">{pic.emoji}</div>
+                                        <div className="text-white text-sm font-medium text-center opacity-90">
+                                            {pic.text}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Clue */}
+                            <div className="bg-blue-500/20 border-2 border-blue-400/50 rounded-xl p-4 mb-6">
+                                <div className="text-blue-200 text-sm font-medium mb-1">💭 Clue:</div>
+                                <div className="text-white text-lg">{currentQuestion.clue}</div>
+                            </div>
+
+                            {/* Answer Area */}
+                            <div className="mb-6">
+                                <div className="bg-white/5 rounded-xl p-4 border-2 border-yellow-400/50 min-h-[80px] flex items-center justify-center">
+                                    <div className="flex gap-2 flex-wrap justify-center">
+                                        {currentQuestion && Array(currentQuestion.word.length).fill(null).map((_, index) => (
+                                            <button
+                                                key={index}
+                                                onClick={() => selectedLetters[index] && deselectLetter(index)}
+                                                disabled={!selectedLetters[index] || selectedLetters[index]?.isClue || feedback !== null}
+                                                className={`w-14 h-14 text-white font-bold text-2xl rounded-lg shadow-lg transition transform ${
+                                                    selectedLetters[index]?.isClue
+                                                        ? 'bg-gradient-to-br from-green-500 to-green-600 cursor-default'
+                                                        : selectedLetters[index]
+                                                        ? 'bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 cursor-pointer hover:scale-110'
+                                                        : 'bg-white/20 border-2 border-dashed border-white/40 cursor-default'
+                                                } ${feedback ? 'cursor-not-allowed' : ''}`}
+                                            >
+                                                {selectedLetters[index]?.letter || ''}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="text-center text-white/60 text-sm mt-2">
+                                    {selectedLetters.filter(l => l !== null).length} / {currentQuestion?.word.length} letters
+                                    {currentQuestion.clueLetters?.length > 0 && (
+                                        <span className="ml-2 text-green-400">
+                                            (💡 {currentQuestion.clueLetters.length} clue{currentQuestion.clueLetters.length > 1 ? 's' : ''})
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Available Letters */}
+                            <div className="mb-4">
+                                <div className="flex gap-2 flex-wrap justify-center mb-3">
+                                    {availableLetters.map((letterObj) => (
+                                        <button
+                                            key={letterObj.id}
+                                            onClick={() => selectLetter(letterObj)}
+                                            disabled={feedback !== null}
+                                            className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold text-2xl rounded-lg shadow-lg transition transform hover:scale-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {letterObj.letter}
+                                        </button>
+                                    ))}
+                                </div>
+                                {selectedLetters.some(l => l && !l.isClue) && !feedback && (
+                                    <button
+                                        onClick={clearAll}
+                                        className="w-full bg-red-500/50 hover:bg-red-500/70 text-white font-bold py-2 px-4 rounded-lg transition text-sm"
+                                    >
+                                        🔄 Clear All
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Feedback */}
+                            {feedback && (
+                                <div className={`p-4 rounded-xl text-center font-bold text-lg animate-bounce ${
+                                    feedback.type === "correct" 
+                                        ? 'bg-green-500/20 text-green-200 border-2 border-green-500/50' 
+                                        : feedback.type === "incorrect"
+                                        ? 'bg-red-500/20 text-red-200 border-2 border-red-500/50'
+                                        : 'bg-orange-500/20 text-orange-200 border-2 border-orange-500/50'
+                                }`}>
+                                    {feedback.message}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameMode === "complete") {
+                const percentage = (score / (totalQuestions * 100)) * 100;
+                let grade = "Keep Practicing!";
+                let emoji = "📚";
+                
+                if (percentage >= 90) {
+                    grade = "History Master!";
+                    emoji = "🏆";
+                } else if (percentage >= 75) {
+                    grade = "Great Job!";
+                    emoji = "⭐";
+                } else if (percentage >= 60) {
+                    grade = "Good Effort!";
+                    emoji = "👍";
+                }
+
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 max-w-2xl w-full border border-white/20 shadow-2xl text-center">
+                            <div className="text-6xl mb-4">{emoji}</div>
+                            <h2 className="text-4xl font-bold text-white mb-4">{grade}</h2>
+                            <div className="text-6xl font-bold text-yellow-400 mb-6">{score} Points</div>
+                            
+                            <div className="bg-white/5 rounded-xl p-6 mb-6 border border-white/10">
+                                <div className="grid grid-cols-2 gap-4 text-white">
+                                    <div>
+                                        <div className="text-purple-200 text-sm">Questions</div>
+                                        <div className="text-2xl font-bold">{questionsAnswered}/{totalQuestions}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-purple-200 text-sm">Accuracy</div>
+                                        <div className="text-2xl font-bold">{Math.round(percentage)}%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3">
+                                <button
+                                    onClick={() => startGame(currentUnit)}
+                                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-8 rounded-xl text-xl transition transform hover:scale-105"
+                                >
+                                    🔄 Play Again
+                                </button>
+                                <button
+                                    onClick={() => setGameMode("menu")}
+                                    className="w-full bg-white/10 hover:bg-white/20 text-white font-bold py-4 px-8 rounded-xl text-xl transition border border-white/20"
+                                >
+                                    🏠 Main Menu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+        }
+
+        ReactDOM.render(<FourPicsGame />, document.getElementById('root'));
+    </script>
+</body>
+</html>
